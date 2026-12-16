@@ -1298,6 +1298,16 @@ async function startServer() {
     });
   });
 
+  // Download packaged HTML/CSS/JS ZIP bundle
+  app.get(['/shuttleline-html.zip', '/api/download-html-zip'], (_req: Request, res: Response) => {
+    const zipPath = path.resolve(ROOT_DIR, 'shuttleline-html.zip');
+    if (!fs.existsSync(zipPath)) {
+      res.status(404).json({ error: 'HTML ZIP package not found.' });
+      return;
+    }
+    res.download(zipPath, 'shuttleline-html.zip');
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer } = await import('vite');
     const vite = await createServer({
