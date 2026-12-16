@@ -1,5 +1,3 @@
-import { BadmintonMatch, MatchStatus, RallyEvent, SetScore } from '../types/badminton';
-
 const SHOT_TYPES = [
   'Steep Down-the-Line Smash',
   'Tight Net Hairpin',
@@ -11,7 +9,7 @@ const SHOT_TYPES = [
   'Body Attack Smash',
 ];
 
-export function isSetWon(scoreA: number, scoreB: number): 'A' | 'B' | null {
+export function isSetWon(scoreA, scoreB) {
   if (scoreA >= 30) return 'A';
   if (scoreB >= 30) return 'B';
   if (scoreA >= 21 && scoreA - scoreB >= 2) return 'A';
@@ -19,7 +17,7 @@ export function isSetWon(scoreA: number, scoreB: number): 'A' | 'B' | null {
   return null;
 }
 
-export function getSetWins(sets: SetScore[]): { winsA: number; winsB: number } {
+export function getSetWins(sets) {
   let winsA = 0;
   let winsB = 0;
   for (const s of sets) {
@@ -30,19 +28,16 @@ export function getSetWins(sets: SetScore[]): { winsA: number; winsB: number } {
   return { winsA, winsB };
 }
 
-const COUNTRY_FLAGS: Record<string, string> = {
+const COUNTRY_FLAGS = {
   IND: '🇮🇳',
   TBD: '🏳️',
 };
 
-export function getCountryFlag(countryCode: string): string {
-  return COUNTRY_FLAGS[countryCode.toUpperCase()] ?? '🏸';
+export function getCountryFlag(countryCode) {
+  return COUNTRY_FLAGS[String(countryCode || '').toUpperCase()] ?? '🏸';
 }
 
-export function getMatchStreak(match: BadmintonMatch): {
-  side: 'A' | 'B' | null;
-  count: number;
-} {
+export function getMatchStreak(match) {
   if (match.rallies.length === 0) return { side: null, count: 0 };
   const firstSide = match.rallies[0].winnerSide;
   let count = 0;
@@ -56,16 +51,11 @@ export function getMatchStreak(match: BadmintonMatch): {
   return { side: firstSide, count };
 }
 
-export function getServiceBoxSide(serverScore: number): 'RIGHT' | 'LEFT' {
-  // Even score serves from Right (Even) service court; Odd serves from Left (Odd) service court
+export function getServiceBoxSide(serverScore) {
   return serverScore % 2 === 0 ? 'RIGHT' : 'LEFT';
 }
 
-export function awardPointToMatch(
-  match: BadmintonMatch,
-  winnerSide: 'A' | 'B',
-  customShotType?: string
-): BadmintonMatch {
+export function awardPointToMatch(match, winnerSide, customShotType) {
   if (match.status === 'COMPLETED') return match;
 
   const updatedSets = match.sets.map((s) => ({ ...s }));
@@ -75,7 +65,6 @@ export function awardPointToMatch(
     updatedSets[currentSetIndex] = { a: 0, b: 0 };
   }
 
-  // If current set is already complete, advance if needed
   if (isSetWon(updatedSets[currentSetIndex].a, updatedSets[currentSetIndex].b)) {
     const { winsA, winsB } = getSetWins(updatedSets);
     if (winsA >= 2 || winsB >= 2) {
@@ -98,13 +87,16 @@ export function awardPointToMatch(
     customShotType ?? SHOT_TYPES[Math.floor(Math.random() * SHOT_TYPES.length)];
   const isSmash = shotType.toLowerCase().includes('smash');
   const speedKmh = isSmash ? 345 + Math.floor(Math.random() * 75) : undefined;
-  const zoneX = winnerSide === 'A' ? 62 + Math.floor(Math.random() * 28) : 10 + Math.floor(Math.random() * 28);
+  const zoneX =
+    winnerSide === 'A'
+      ? 62 + Math.floor(Math.random() * 28)
+      : 10 + Math.floor(Math.random() * 28);
   const zoneY = 18 + Math.floor(Math.random() * 68);
 
   const nextMinute = match.elapsedMinutes + 1;
   const sec = String(Math.floor(Math.random() * 59)).padStart(2, '0');
 
-  const rallyEvent: RallyEvent = {
+  const rallyEvent = {
     id: `rally-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     setNumber: currentSetIndex + 1,
     scoreA: targetSet.a,
@@ -116,7 +108,7 @@ export function awardPointToMatch(
     courtZone: { x: zoneX, y: zoneY },
   };
 
-  let newStatus: MatchStatus = match.status === 'UPCOMING' ? 'LIVE' : match.status;
+  let newStatus = match.status === 'UPCOMING' ? 'LIVE' : match.status;
   let nextSetIndex = currentSetIndex;
   const setWinner = isSetWon(targetSet.a, targetSet.b);
 
@@ -137,7 +129,9 @@ export function awardPointToMatch(
     sets: updatedSets,
     currentSetIndex: nextSetIndex,
     server: winnerSide,
-    fastestSmashKmh: speedKmh ? Math.max(match.fastestSmashKmh, speedKmh) : match.fastestSmashKmh,
+    fastestSmashKmh: speedKmh
+      ? Math.max(match.fastestSmashKmh, speedKmh)
+      : match.fastestSmashKmh,
     rallies: [rallyEvent, ...match.rallies].slice(0, 14),
   };
 }

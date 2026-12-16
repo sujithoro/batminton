@@ -1,8 +1,6 @@
-import { BadmintonMatch, PlayerProfile, Tournament } from '../types/badminton';
-
 export const ARENA_ACTION_IMAGE = '/src/assets/images/doubles_court_action_1797244960718.jpg';
 
-export const PLAYERS: PlayerProfile[] = [
+export const PLAYERS = [
   {
     id: 'lakshya-varma',
     name: 'Lakshya Varma',
@@ -389,7 +387,7 @@ export const PLAYERS: PlayerProfile[] = [
   },
 ];
 
-export const TOURNAMENTS: Tournament[] = [
+export const TOURNAMENTS = [
   {
     id: 'india-open-2026',
     name: 'India Open Super 750',
@@ -794,7 +792,7 @@ export const TOURNAMENTS: Tournament[] = [
   },
 ];
 
-export const INITIAL_MATCHES: BadmintonMatch[] = [
+export const INITIAL_MATCHES = [
   {
     id: 'match-court-1',
     tournamentId: 'india-open-2026',
@@ -1020,9 +1018,7 @@ export const INITIAL_MATCHES: BadmintonMatch[] = [
       countryName: 'India',
       seed: 4,
     },
-    sets: [
-      { a: 11, b: 9 },
-    ],
+    sets: [{ a: 11, b: 9 }],
     currentSetIndex: 0,
     server: 'A',
     fastestSmashKmh: 392,

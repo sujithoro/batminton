@@ -1,5 +1,3 @@
-import { CourtAddOn, Discipline, RentalCourt, Tournament } from '../types/badminton';
-
 export const RENTAL_DATES = [
   { key: '2026-12-14', label: 'Today · Dec 14' },
   { key: '2026-12-15', label: 'Tomorrow · Dec 15' },
@@ -22,7 +20,7 @@ export const RENTAL_TIME_SLOTS = [
   '20:00 – 21:00',
 ];
 
-export const COURT_ADD_ONS: CourtAddOn[] = [
+export const COURT_ADD_ONS = [
   {
     id: 'feather-tube',
     label: 'Tournament Feather Shuttles (12-Pack)',
@@ -54,7 +52,7 @@ export const COURT_ADD_ONS: CourtAddOn[] = [
 ];
 
 // All 6 Arena Courts with hourly INR rent and date/time booking schedules
-export const RENTAL_COURTS: RentalCourt[] = [
+export const RENTAL_COURTS = [
   {
     id: 'court-1',
     courtNumber: 'Court 1',
@@ -66,7 +64,8 @@ export const RENTAL_COURTS: RentalCourt[] = [
     ceilingHeightM: '16.0m Clear',
     climateControlled: true,
     maxPlayers: 4,
-    description: 'Flagship TV-broadcast arena court with Hawk-Eye camera truss and cushioned international flooring.',
+    description:
+      'Flagship TV-broadcast arena court with Hawk-Eye camera truss and cushioned international flooring.',
     bookedSlotsByDate: {
       '2026-12-14': ['09:00 – 10:00', '10:00 – 11:00', '11:00 – 12:00', '12:00 – 13:00'],
       '2026-12-15': ['10:00 – 11:00', '14:00 – 15:00', '15:00 – 16:00', '18:00 – 19:00'],
@@ -85,7 +84,8 @@ export const RENTAL_COURTS: RentalCourt[] = [
     ceilingHeightM: '15.0m Clear',
     climateControlled: true,
     maxPlayers: 4,
-    description: 'Second center-bowl championship court with wide doubles alleys and anti-glare vertical LED.',
+    description:
+      'Second center-bowl championship court with wide doubles alleys and anti-glare vertical LED.',
     bookedSlotsByDate: {
       '2026-12-14': ['08:00 – 09:00', '17:00 – 18:00'],
       '2026-12-15': ['11:00 – 12:00', '18:00 – 19:00', '19:00 – 20:00'],
@@ -104,7 +104,8 @@ export const RENTAL_COURTS: RentalCourt[] = [
     ceilingHeightM: '14.0m Clear',
     climateControlled: true,
     maxPlayers: 4,
-    description: 'High-grip tournament court mat tailored for fast men’s and women’s doubles rallies.',
+    description:
+      'High-grip tournament court mat tailored for fast men’s and women’s doubles rallies.',
     bookedSlotsByDate: {
       '2026-12-14': ['10:00 – 11:00', '18:00 – 19:00'],
       '2026-12-15': ['09:00 – 10:00', '17:00 – 18:00'],
@@ -123,7 +124,8 @@ export const RENTAL_COURTS: RentalCourt[] = [
     ceilingHeightM: '13.5m Clear',
     climateControlled: true,
     maxPlayers: 4,
-    description: 'Cushioned competition court with dedicated baseline clearance and spectator viewing rail.',
+    description:
+      'Cushioned competition court with dedicated baseline clearance and spectator viewing rail.',
     bookedSlotsByDate: {
       '2026-12-14': ['11:00 – 12:00', '19:00 – 20:00'],
       '2026-12-15': ['16:00 – 17:00', '20:00 – 21:00'],
@@ -161,7 +163,8 @@ export const RENTAL_COURTS: RentalCourt[] = [
     ceilingHeightM: '13.0m Clear',
     climateControlled: true,
     maxPlayers: 4,
-    description: 'High-contrast dark-emerald surface engineered for fast doubles drives and shuttle visibility.',
+    description:
+      'High-contrast dark-emerald surface engineered for fast doubles drives and shuttle visibility.',
     bookedSlotsByDate: {
       '2026-12-14': ['12:00 – 13:00', '19:00 – 20:00'],
       '2026-12-15': ['09:00 – 10:00', '17:00 – 18:00'],
@@ -171,20 +174,16 @@ export const RENTAL_COURTS: RentalCourt[] = [
   },
 ];
 
-export const formatInr = (amount: number): string =>
-  `₹${amount.toLocaleString('en-IN')}`;
+export const formatInr = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`;
 
-export function getTournamentEntryFeeInr(
-  tournament: Tournament | undefined,
-  discipline: Discipline
-): number {
+export function getTournamentEntryFeeInr(tournament, discipline) {
   const isDoubles =
     discipline === "Men's Doubles" ||
     discipline === "Women's Doubles" ||
     discipline === 'Mixed Doubles';
 
   if (tournament?.entryFeeInr) {
-    const numeric = Number(tournament.entryFeeInr.replace(/[^\d]/g, ''));
+    const numeric = Number(String(tournament.entryFeeInr).replace(/[^\d]/g, ''));
     if (Number.isFinite(numeric) && numeric >= 100) {
       return isDoubles ? Math.round(numeric * 1.6) : numeric;
     }

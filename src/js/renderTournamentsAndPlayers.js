@@ -1,5 +1,5 @@
-import { PLAYERS } from '../data/tournamentData.ts';
-import { getCountryFlag, getSetWins } from '../utils/scoring.ts';
+import { PLAYERS } from './tournamentData.js';
+import { getCountryFlag, getSetWins } from './scoring.js';
 import { escapeHtml, icon } from './html.js';
 
 const PLAYER_DISCIPLINES = [

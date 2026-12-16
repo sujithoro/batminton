@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { formatInr } from '../data/courtRentalData.ts';
+import { formatInr } from './courtRentalData.js';
 import { escapeHtml, icon } from './html.js';
 
 export const ARENA_UPI_ID = 'shuttleline.arena@okicici';

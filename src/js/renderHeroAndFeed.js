@@ -1,11 +1,11 @@
-import { ARENA_ACTION_IMAGE } from '../data/tournamentData.ts';
-import { formatInr } from '../data/courtRentalData.ts';
+import { ARENA_ACTION_IMAGE } from './tournamentData.js';
+import { formatInr } from './courtRentalData.js';
 import {
   getCountryFlag,
   getMatchStreak,
   getServiceBoxSide,
   getSetWins,
-} from '../utils/scoring.ts';
+} from './scoring.js';
 import { escapeHtml, icon } from './html.js';
 import { renderCourtDiagramHtml } from './courtSvg.js';
 

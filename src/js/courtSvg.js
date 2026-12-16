@@ -1,4 +1,4 @@
-import { getServiceBoxSide } from '../utils/scoring.ts';
+import { getServiceBoxSide } from './scoring.js';
 import { escapeHtml, icon } from './html.js';
 
 export function renderCourtDiagramHtml(match, cameraAngle, isFlipped) {

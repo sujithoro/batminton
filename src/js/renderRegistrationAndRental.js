@@ -5,7 +5,7 @@ import {
   RENTAL_TIME_SLOTS,
   formatInr,
   getTournamentEntryFeeInr,
-} from '../data/courtRentalData.ts';
+} from './courtRentalData.js';
 import { escapeHtml, icon } from './html.js';
 import { renderUpiQrBoxHtml } from './upiQr.js';
 

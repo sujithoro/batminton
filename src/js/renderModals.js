@@ -1,5 +1,5 @@
-import { PLAYERS } from '../data/tournamentData.ts';
-import { getCountryFlag, getServiceBoxSide, getSetWins } from '../utils/scoring.ts';
+import { PLAYERS } from './tournamentData.js';
+import { getCountryFlag, getServiceBoxSide, getSetWins } from './scoring.js';
 import { escapeHtml, icon } from './html.js';
 
 const ALL_COURTS = ['Court 1', 'Court 2', 'Court 3', 'Court 4', 'Court 5', 'Court 6'];

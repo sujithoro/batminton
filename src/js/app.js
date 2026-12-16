@@ -1,13 +1,13 @@
 import '../index.css';
-import { INITIAL_MATCHES, PLAYERS, TOURNAMENTS } from '../data/tournamentData.ts';
+import { INITIAL_MATCHES, PLAYERS, TOURNAMENTS } from './tournamentData.js';
 import {
   COURT_ADD_ONS,
   RENTAL_COURTS,
   RENTAL_DATES,
   RENTAL_TIME_SLOTS,
   getTournamentEntryFeeInr,
-} from '../data/courtRentalData.ts';
-import { awardPointToMatch } from '../utils/scoring.ts';
+} from './courtRentalData.js';
+import { awardPointToMatch } from './scoring.js';
 import { escapeHtml } from './html.js';
 import { ARENA_UPI_ID, hydrateUpiQrImages } from './upiQr.js';
 import {
@@ -180,7 +180,7 @@ const state = {
   hero: {
     heroViewMode: 'center',
     rightPanelMode: 'court',
-    cameraAngle: 'top',
+    cameraAngle: 'overhead',
     isCourtFlipped: false,
     arenaImgError: false,
   },
@@ -1492,7 +1492,7 @@ function handleActionClick(action, target) {
     }
     case 'set-camera-angle': {
       const angle = target.dataset.angle;
-      if (angle === 'top' || angle === 'umpire' || angle === 'baseline') {
+      if (angle === 'overhead' || angle === 'umpire' || angle === 'baseline') {
         state.hero.cameraAngle = angle;
         renderHero();
       }
