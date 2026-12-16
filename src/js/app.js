@@ -12,20 +12,20 @@ import { escapeHtml } from './html.js';
 import { ARENA_UPI_ID, hydrateUpiQrImages } from './upiQr.js';
 import {
   renderAdminConsoleHtml,
-  renderHeroHtml,
-  renderMatchFeedHtml,
+  renderFeedToDom,
+  renderHeroToDom,
 } from './renderHeroAndFeed.js';
 import {
   renderPlayersGridHtml,
-  renderPlayersSectionHtml,
-  renderTournamentsHtml,
+  renderPlayersToDom,
+  renderTournamentsToDom,
 } from './renderTournamentsAndPlayers.js';
 import {
   MATCH_FORMATS,
   buildTournamentConflictsByCourt,
   getSlotConflict,
-  renderCourtRentalHtml,
-  renderRegistrationHtml,
+  renderCourtRentalToDom,
+  renderRegistrationToDom,
 } from './renderRegistrationAndRental.js';
 import {
   renderAdminPortalHtml,
@@ -388,76 +388,23 @@ function canSessionUmpireCourt(auth, courtLabel) {
   return normalizeCourtName(auth.assignedCourt) === normalizeCourtName(courtLabel);
 }
 
-function renderHeaderHtml() {
-  const navItems = [
-    { id: 'live-courts', label: 'Live Courts' },
-    { id: 'tournaments', label: 'Tournaments' },
-    { id: 'players', label: 'Players' },
-    { id: 'register', label: 'Register' },
-    { id: 'book-court', label: 'Book Court' },
-  ];
-
-  return `
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-8">
-      <a href="#top" data-action="nav-section" data-section="top"
-        class="font-display text-2xl font-bold tracking-tight text-[#0E1A14] dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] rounded-sm">
-        ShuttleLine
-      </a>
-
-      <nav aria-label="Primary" class="hidden md:flex items-center gap-7 text-sm font-medium text-[#4A5951] dark:text-[#9EB0A6]">
-        ${navItems
-          .map((item) => {
-            const isActive = state.activeSection === item.id;
-            return `<a href="#${item.id}" data-action="nav-section" data-section="${item.id}"
-              class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] ${
-                isActive
-                  ? 'text-[#0E1A14] dark:text-white border-[#0F7652] dark:border-[#4ADE80]'
-                  : 'border-transparent hover:text-[#0E1A14] dark:hover:text-white hover:border-[#C5CEC8] dark:hover:border-[#2B4739]'
-              }">
-              ${escapeHtml(item.label)}
-            </a>`;
-          })
-          .join('')}
-      </nav>
-
-      <div class="shrink-0">
-        <button type="button" data-action="open-umpire"
-          class="min-h-[40px] px-4 py-2 bg-[#0F7652] hover:bg-[#0B5D40] text-white text-sm font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F7652] cursor-pointer">
-          Umpire Pad
-        </button>
-      </div>
-    </div>
-  `;
-}
-
-function renderFooterHtml() {
-  return `
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5A6B62] dark:text-[#9EB0A6]">
-      <div>
-        <span class="font-display text-lg font-bold text-[#0E1A14] dark:text-white mr-3">ShuttleLine</span>
-        <span>All-India Badminton Tournaments &amp; Court Booking</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-6">
-        <a href="#live-courts" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Live Courts</a>
-        <a href="#tournaments" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Tournaments</a>
-        <a href="#players" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Players</a>
-        <a href="#register" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Register</a>
-        <a href="#book-court" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Book Court</a>
-        <button type="button" data-action="toggle-dark-mode" class="hover:text-[#0E1A14] dark:hover:text-white font-medium cursor-pointer">
-          ${state.isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
-        </button>
-        <span>© 2026 ShuttleLine</span>
-      </div>
-    </div>
-  `;
-}
-
 function renderHeader() {
-  if (els.siteHeader) els.siteHeader.innerHTML = renderHeaderHtml();
+  if (!els.siteHeader) return;
+  els.siteHeader.querySelectorAll('nav a[data-section]').forEach((link) => {
+    const isActive = link.getAttribute('data-section') === state.activeSection;
+    link.className = `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] ${
+      isActive
+        ? 'text-[#0E1A14] dark:text-white border-[#0F7652] dark:border-[#4ADE80]'
+        : 'border-transparent hover:text-[#0E1A14] dark:hover:text-white hover:border-[#C5CEC8] dark:hover:border-[#2B4739]'
+    }`;
+  });
 }
 
 function renderFooter() {
-  if (els.siteFooter) els.siteFooter.innerHTML = renderFooterHtml();
+  const footerThemeBtn = document.getElementById('footer-theme-toggle-btn');
+  if (footerThemeBtn) {
+    footerThemeBtn.textContent = state.isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode';
+  }
 }
 
 function renderAdminConsole() {
@@ -467,27 +414,19 @@ function renderAdminConsole() {
 }
 
 function renderHero() {
-  if (els.heroSection) {
-    els.heroSection.innerHTML = renderHeroHtml(state);
-  }
+  renderHeroToDom(state);
 }
 
 function renderFeed() {
-  if (els.matchFeedSection) {
-    els.matchFeedSection.innerHTML = renderMatchFeedHtml(state);
-  }
+  renderFeedToDom(state);
 }
 
 function renderTournaments() {
-  if (els.tournamentsSection) {
-    els.tournamentsSection.innerHTML = renderTournamentsHtml(state);
-  }
+  renderTournamentsToDom(state);
 }
 
 function renderPlayers() {
-  if (els.playersSection) {
-    els.playersSection.innerHTML = renderPlayersSectionHtml(state);
-  }
+  renderPlayersToDom(state);
 }
 
 function renderPlayersGridOnly() {
@@ -500,20 +439,16 @@ function renderPlayersGridOnly() {
 }
 
 function renderRegistration() {
-  if (els.registerSection) {
-    els.registerSection.innerHTML = renderRegistrationHtml(state);
-    if (state.regForm.paymentStep) {
-      hydrateUpiQrImages(els.registerSection);
-    }
+  renderRegistrationToDom(state);
+  if (els.registerSection && state.regForm.paymentStep) {
+    hydrateUpiQrImages(els.registerSection);
   }
 }
 
 function renderCourtRental() {
-  if (els.bookCourtSection) {
-    els.bookCourtSection.innerHTML = renderCourtRentalHtml(state);
-    if (state.rental.paymentStep) {
-      hydrateUpiQrImages(els.bookCourtSection);
-    }
+  renderCourtRentalToDom(state);
+  if (els.bookCourtSection && state.rental.paymentStep) {
+    hydrateUpiQrImages(els.bookCourtSection);
   }
 }
 
@@ -603,11 +538,10 @@ function clearInlineFeedback(scopeEl) {
 }
 
 function showInlineError(key, message) {
-  const el = document.querySelector(`[data-error-msg="${key}"]`);
-  if (el) {
+  document.querySelectorAll(`[data-error-msg="${key}"]`).forEach((el) => {
     el.textContent = message;
     el.classList.remove('hidden');
-  }
+  });
 }
 
 function navigateToSection(sectionId) {

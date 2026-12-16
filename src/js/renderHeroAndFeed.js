@@ -256,7 +256,7 @@ export function renderAdminConsoleHtml(state) {
   `;
 }
 
-export function renderHeroHtml(state) {
+export function renderHeroToDom(state) {
   const {
     tournaments,
     selectedTournamentId,
@@ -679,139 +679,110 @@ export function renderHeroHtml(state) {
     { key: 'save', emoji: '⚡', label: 'Clutch Save' },
   ];
 
-  return `
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-        <div>
-          <p class="text-xs sm:text-sm font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1.5">
-            🇮🇳 ${escapeHtml(tournament.tier)} · ${escapeHtml(tournament.city)} · ${escapeHtml(tournament.dates)}
-          </p>
-          <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#0E1A14] dark:text-white leading-[1.05] text-balance max-w-2xl">
-            ${escapeHtml(tournament.name)}
-          </h1>
-        </div>
-        <div class="flex flex-col items-start lg:items-end gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#101C16] border border-transparent dark:border-[#1E3328] rounded-lg">
-              <button type="button" data-action="set-hero-view" data-view="center"
-                class="min-h-[34px] px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  hero.heroViewMode === 'center'
-                    ? 'bg-white dark:bg-[#16261E] text-[#0E1A14] dark:text-[#F1F5F3] shadow-xs'
-                    : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]'
-                }">
-                📺 Center Board
-              </button>
-              <button type="button" data-action="set-hero-view" data-view="wall"
-                class="min-h-[34px] px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  hero.heroViewMode === 'wall'
-                    ? 'bg-[#0F7652] text-white shadow-xs'
-                    : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]'
-                }">
-                🏟️ Multi-Court Wall (${liveCount})
-              </button>
-            </div>
+  const metaEl = document.getElementById('hero-tourney-meta');
+  if (metaEl) metaEl.textContent = `🇮🇳 ${tournament.tier} · ${tournament.city} · ${tournament.dates}`;
 
-            <button type="button" data-action="toggle-dark-mode"
-              aria-label="${isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}"
-              class="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[#E2E6E3] dark:border-[#243B2F] bg-white dark:bg-[#101C16] hover:border-[#0F7652] text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer">
-              ${isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
-            </button>
+  const nameEl = document.getElementById('hero-tourney-name');
+  if (nameEl) nameEl.textContent = tournament.name;
 
-            ${sessionBlock}
-          </div>
-          <p class="text-sm text-[#4A5951] dark:text-[#9EB0A6] max-w-md leading-relaxed lg:text-right">
-            Real-time court scoreboards, multi-angle court radar, local elimination draws, and verified athlete telemetry from ${escapeHtml(tournament.venue)}.
-          </p>
-        </div>
-      </div>
+  const subEl = document.getElementById('hero-venue-subtitle');
+  if (subEl) {
+    subEl.textContent = `Real-time court scoreboards, multi-angle court radar, local elimination draws, and verified athlete telemetry from ${tournament.venue}.`;
+  }
 
-      ${mainContentHtml}
+  const centerBtn = document.getElementById('hero-view-center-btn');
+  if (centerBtn) {
+    centerBtn.className = `min-h-[34px] px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      hero.heroViewMode === 'center'
+        ? 'bg-white dark:bg-[#16261E] text-[#0E1A14] dark:text-[#F1F5F3] shadow-xs'
+        : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]'
+    }`;
+  }
 
-      <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3]">
-            📣 Arena Crowd Pulse · ${escapeHtml(activeMatch.court)}
-          </span>
-          <div class="flex flex-wrap items-center gap-2">
-            ${reactionItems
-              .map(
-                (item) => `
-              <button type="button" data-action="react-match" data-match-id="${escapeHtml(activeMatch.id)}" data-reaction="${item.key}"
-                class="min-h-[36px] px-3 py-1.5 rounded-lg border border-[#E2E6E3] dark:border-[#243B2F] hover:border-[#0F7652] hover:bg-[#F7F8F7] dark:hover:bg-[#16261E] text-xs font-medium text-[#0E1A14] dark:text-[#F1F5F3] flex items-center gap-1.5 transition-colors cursor-pointer">
-                <span aria-hidden="true">${item.emoji}</span>
-                <span>${item.label}</span>
-                <span class="font-mono tabular-nums text-[#0F7652] dark:text-[#4ADE80] font-semibold">${reactions[item.key] ?? 0}</span>
-              </button>`
-              )
-              .join('')}
-          </div>
-        </div>
+  const wallBtn = document.getElementById('hero-view-wall-btn');
+  if (wallBtn) {
+    wallBtn.textContent = `🏟️ Multi-Court Wall (${liveCount})`;
+    wallBtn.className = `min-h-[34px] px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      hero.heroViewMode === 'wall'
+        ? 'bg-[#0F7652] text-white shadow-xs'
+        : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]'
+    }`;
+  }
 
-        <div class="lg:col-span-5 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4 flex flex-col justify-center gap-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-[#0E1A14] dark:text-[#F1F5F3]">🗳️ Fan Winner Poll</span>
-            <span class="font-mono tabular-nums text-[#5A6B62] dark:text-[#9EB0A6]">${totalVotes} votes</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-action="vote-match" data-match-id="${escapeHtml(activeMatch.id)}" data-side="A"
-              class="min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                voteData.userVote === 'A'
-                  ? 'border-[#0F7652] bg-[#0F7652] text-white'
-                  : 'border-[#E2E6E3] dark:border-[#243B2F] hover:border-[#0F7652] text-[#0E1A14] dark:text-[#F1F5F3]'
-              }">
-              <span class="truncate">${getCountryFlag(activeMatch.sideA.country)} ${escapeHtml(activeMatch.sideA.shortName)}</span>
-              <span class="font-mono tabular-nums shrink-0">${pctA}%</span>
-            </button>
-            <button type="button" data-action="vote-match" data-match-id="${escapeHtml(activeMatch.id)}" data-side="B"
-              class="min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                voteData.userVote === 'B'
-                  ? 'border-[#0F7652] bg-[#0F7652] text-white'
-                  : 'border-[#E2E6E3] dark:border-[#243B2F] hover:border-[#0F7652] text-[#0E1A14] dark:text-[#F1F5F3]'
-              }">
-              <span class="truncate">${getCountryFlag(activeMatch.sideB.country)} ${escapeHtml(activeMatch.sideB.shortName)}</span>
-              <span class="font-mono tabular-nums shrink-0">${pctB}%</span>
-            </button>
-          </div>
-        </div>
-      </div>
+  const themeBtn = document.getElementById('hero-theme-toggle-btn');
+  if (themeBtn) {
+    themeBtn.setAttribute('aria-label', isDarkMode ? 'Switch to light mode' : 'Switch to dark mode');
+    themeBtn.textContent = isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode';
+  }
 
-      <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
-          <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">🏸 Active Courts</p>
-          <p class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">${liveCount} Live</p>
-          <p class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] mt-0.5">Streaming court feeds</p>
-        </div>
-        <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
-          <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">📋 Order of Play</p>
-          <p class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">${tournament.completedMatches}/${tournament.totalMatches}</p>
-          <p class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] mt-0.5">Matches completed</p>
-        </div>
-        <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">⚡ Fastest Smash</p>
-            ${icon('zap', 'w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]')}
-          </div>
-          <p class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">${fastestMatch.fastestSmashKmh} km/h</p>
-          <p class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] mt-0.5 truncate">${escapeHtml(fastestMatch.sideA.shortName)} · ${escapeHtml(fastestMatch.court)}</p>
-        </div>
-        <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">🏆 Total Prize Purse</p>
-            ${icon('activity', 'w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]')}
-          </div>
-          <p class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">${escapeHtml(tournament.prizePurseUsd)}</p>
-          <a href="#bracket" data-action="nav-section" data-section="bracket"
-            class="inline-flex items-center gap-1 text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] hover:underline mt-0.5">
-            <span>View championship draw</span>
-            ${icon('arrowUpRight', 'w-3 h-3')}
-          </a>
-        </div>
-      </div>
-    </div>
-  `;
+  const sessionSlot = document.getElementById('hero-session-slot');
+  if (sessionSlot) sessionSlot.innerHTML = sessionBlock;
+
+  const mainContentEl = document.getElementById('hero-main-content');
+  if (mainContentEl) mainContentEl.innerHTML = mainContentHtml;
+
+  const crowdTitleEl = document.getElementById('hero-crowd-title');
+  if (crowdTitleEl) crowdTitleEl.textContent = `📣 Arena Crowd Pulse · ${activeMatch.court}`;
+
+  const crowdBtnsEl = document.getElementById('hero-crowd-buttons');
+  if (crowdBtnsEl) {
+    crowdBtnsEl.innerHTML = reactionItems
+      .map(
+        (item) => `
+      <button type="button" data-action="react-match" data-match-id="${escapeHtml(activeMatch.id)}" data-reaction="${item.key}"
+        class="min-h-[36px] px-3 py-1.5 rounded-lg border border-[#E2E6E3] dark:border-[#243B2F] hover:border-[#0F7652] hover:bg-[#F7F8F7] dark:hover:bg-[#16261E] text-xs font-medium text-[#0E1A14] dark:text-[#F1F5F3] flex items-center gap-1.5 transition-colors cursor-pointer">
+        <span aria-hidden="true">${item.emoji}</span>
+        <span>${item.label}</span>
+        <span class="font-mono tabular-nums text-[#0F7652] dark:text-[#4ADE80] font-semibold">${reactions[item.key] ?? 0}</span>
+      </button>`
+      )
+      .join('');
+  }
+
+  const pollVotesEl = document.getElementById('hero-poll-votes');
+  if (pollVotesEl) pollVotesEl.textContent = `${totalVotes} votes`;
+
+  const pollBtnsEl = document.getElementById('hero-poll-buttons');
+  if (pollBtnsEl) {
+    pollBtnsEl.innerHTML = `
+      <button type="button" data-action="vote-match" data-match-id="${escapeHtml(activeMatch.id)}" data-side="A"
+        class="min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+          voteData.userVote === 'A'
+            ? 'border-[#0F7652] bg-[#0F7652] text-white'
+            : 'border-[#E2E6E3] dark:border-[#243B2F] hover:border-[#0F7652] text-[#0E1A14] dark:text-[#F1F5F3]'
+        }">
+        <span class="truncate">${getCountryFlag(activeMatch.sideA.country)} ${escapeHtml(activeMatch.sideA.shortName)}</span>
+        <span class="font-mono tabular-nums shrink-0">${pctA}%</span>
+      </button>
+      <button type="button" data-action="vote-match" data-match-id="${escapeHtml(activeMatch.id)}" data-side="B"
+        class="min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+          voteData.userVote === 'B'
+            ? 'border-[#0F7652] bg-[#0F7652] text-white'
+            : 'border-[#E2E6E3] dark:border-[#243B2F] hover:border-[#0F7652] text-[#0E1A14] dark:text-[#F1F5F3]'
+        }">
+        <span class="truncate">${getCountryFlag(activeMatch.sideB.country)} ${escapeHtml(activeMatch.sideB.shortName)}</span>
+        <span class="font-mono tabular-nums shrink-0">${pctB}%</span>
+      </button>
+    `;
+  }
+
+  const kpiLiveEl = document.getElementById('hero-kpi-live');
+  if (kpiLiveEl) kpiLiveEl.textContent = `${liveCount} Live`;
+
+  const kpiOrderEl = document.getElementById('hero-kpi-order');
+  if (kpiOrderEl) kpiOrderEl.textContent = `${tournament.completedMatches}/${tournament.totalMatches}`;
+
+  const kpiSmashEl = document.getElementById('hero-kpi-smash');
+  if (kpiSmashEl) kpiSmashEl.textContent = `${fastestMatch.fastestSmashKmh} km/h`;
+
+  const kpiSmashSrcEl = document.getElementById('hero-kpi-smash-source');
+  if (kpiSmashSrcEl) kpiSmashSrcEl.textContent = `${fastestMatch.sideA.shortName} · ${fastestMatch.court}`;
+
+  const kpiPurseEl = document.getElementById('hero-kpi-purse');
+  if (kpiPurseEl) kpiPurseEl.textContent = tournament.prizePurseUsd;
 }
 
-export function renderMatchFeedHtml(state) {
+export function renderFeedToDom(state) {
   const { matches, selectedMatchId, favoritePlayerIds, session, feed } = state;
   const isAdmin = session?.role === 'ADMIN';
 
@@ -825,196 +796,165 @@ export function renderMatchFeedHtml(state) {
     return matchDisc && matchStat && matchFav;
   });
 
-  const formatStatusLabel = (status) => {
-    if (status === 'ALL') return 'All';
-    if (status === 'LIVE') return 'Live';
-    if (status === 'COMPLETED') return 'Completed';
-    return 'Upcoming';
-  };
+  document.querySelectorAll('[data-action="feed-discipline"]').forEach((btn) => {
+    const active = btn.getAttribute('data-value') === feed.disciplineFilter;
+    btn.className = `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      active
+        ? 'bg-white dark:bg-[#0E1A14] text-[#0E1A14] dark:text-white shadow-xs'
+        : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
+    }`;
+  });
 
-  return `
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-        <div>
-          <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">🏸 Court Feed &amp; Order of Play</p>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-white">
-            Active Courts &amp; Match Results
-          </h2>
-        </div>
+  document.querySelectorAll('[data-action="feed-status"]').forEach((btn) => {
+    const active = btn.getAttribute('data-value') === feed.statusFilter;
+    btn.className = `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      active
+        ? 'bg-[#0E1A14] dark:bg-[#0F7652] text-white'
+        : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
+    }`;
+  });
 
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg overflow-x-auto max-w-full">
-            ${FEED_DISCIPLINES.map(
-              (disc) => `
-              <button type="button" data-action="feed-discipline" data-value="${escapeHtml(disc)}"
-                class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  feed.disciplineFilter === disc
-                    ? 'bg-white dark:bg-[#0E1A14] text-[#0E1A14] dark:text-white shadow-xs'
-                    : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
-                }">
-                ${escapeHtml(disc)}
-              </button>`
-            ).join('')}
-          </div>
+  const favsBtn = document.getElementById('feed-favs-btn');
+  if (favsBtn) {
+    favsBtn.className = `min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      feed.favoritesOnly
+        ? 'border-[#0F7652] bg-[#0F7652] text-white'
+        : 'border-[#E2E6E3] dark:border-[#243B2F] bg-white dark:bg-[#101C16] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]'
+    }`;
+  }
 
-          <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg">
-            ${['ALL', 'LIVE', 'COMPLETED', 'UPCOMING']
-              .map(
-                (st) => `
-              <button type="button" data-action="feed-status" data-value="${st}"
-                class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  feed.statusFilter === st
-                    ? 'bg-[#0E1A14] dark:bg-[#0F7652] text-white'
-                    : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
-                }">
-                ${formatStatusLabel(st)}
-              </button>`
-              )
-              .join('')}
-          </div>
+  const addMatchBtn = document.getElementById('feed-add-match-btn');
+  if (addMatchBtn) {
+    addMatchBtn.classList.toggle('hidden', !isAdmin);
+  }
 
-          <button type="button" data-action="feed-toggle-favs"
-            class="min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              feed.favoritesOnly
-                ? 'border-[#0F7652] bg-[#0F7652] text-white'
-                : 'border-[#E2E6E3] dark:border-[#243B2F] bg-white dark:bg-[#101C16] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]'
-            }">
-            ⭐ Favorites
-          </button>
+  const gridEl = document.getElementById('match-feed-grid');
+  if (!gridEl) return;
 
-          ${
-            isAdmin
-              ? `<button type="button" data-action="open-create-match"
-                  class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#0E1A14] dark:bg-[#0F7652] hover:bg-[#1B2F25] dark:hover:bg-[#0B5D40] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
-                  ${icon('plus', 'w-3.5 h-3.5')}
-                  <span>Add Match</span>
-                </button>`
-              : ''
-          }
-        </div>
+  if (filteredMatches.length === 0) {
+    gridEl.innerHTML = `
+      <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-10 text-center">
+        <p class="font-display text-2xl font-bold text-[#0E1A14] dark:text-white">No matches match the current filters</p>
+        <p class="text-sm text-[#5A6B62] dark:text-[#9EB0A6] mt-1 mb-4">
+          Try clearing the discipline, status, or favorites filter to see all court schedules.
+        </p>
+        <button type="button" data-action="feed-reset"
+          class="min-h-[40px] px-4 py-2 bg-[#0F7652] hover:bg-[#0B5D40] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+          Reset Filters
+        </button>
       </div>
+    `;
+    return;
+  }
 
-      ${
-        filteredMatches.length === 0
-          ? `<div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-10 text-center">
-              <p class="font-display text-2xl font-bold text-[#0E1A14] dark:text-white">No matches match the current filters</p>
-              <p class="text-sm text-[#5A6B62] dark:text-[#9EB0A6] mt-1 mb-4">
-                Try clearing the discipline, status, or favorites filter to see all court schedules.
-              </p>
-              <button type="button" data-action="feed-reset"
-                class="min-h-[40px] px-4 py-2 bg-[#0F7652] hover:bg-[#0B5D40] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
-                Reset Filters
-              </button>
-            </div>`
-          : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${filteredMatches
-                .map((match) => {
-                  const isSelected = match.id === selectedMatchId;
-                  const { winsA, winsB } = getSetWins(match.sets);
-                  const isFinished = match.status === 'COMPLETED';
-                  const statusClass =
+  gridEl.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${filteredMatches
+        .map((match) => {
+          const isSelected = match.id === selectedMatchId;
+          const { winsA, winsB } = getSetWins(match.sets);
+          const isFinished = match.status === 'COMPLETED';
+          const statusClass =
+            match.status === 'LIVE'
+              ? 'text-[#0F7652] dark:text-[#4ADE80]'
+              : match.status === 'COMPLETED'
+              ? 'text-[#0E1A14] dark:text-white'
+              : 'text-[#5A6B62] dark:text-[#9EB0A6]';
+
+          return `
+            <div class="bg-white dark:bg-[#101C16] rounded-xl border p-5 transition-colors duration-150 flex flex-col justify-between gap-4 ${
+              isSelected
+                ? 'border-[#0F7652] ring-1 ring-[#0F7652]'
+                : 'border-[#E2E6E3] dark:border-[#1E3328] hover:border-[#BFC8C2] dark:hover:border-[#2F4F3E]'
+            }">
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <span class="text-[#5A6B62] dark:text-[#9EB0A6] font-medium truncate">
+                  ${escapeHtml(match.court)} · ${escapeHtml(match.discipline)} · ${escapeHtml(match.round)}
+                </span>
+                <span class="font-mono tabular-nums font-semibold shrink-0 ${statusClass}">
+                  ${
                     match.status === 'LIVE'
-                      ? 'text-[#0F7652] dark:text-[#4ADE80]'
+                      ? `LIVE · ${match.elapsedMinutes}M`
                       : match.status === 'COMPLETED'
-                      ? 'text-[#0E1A14] dark:text-white'
-                      : 'text-[#5A6B62] dark:text-[#9EB0A6]';
+                      ? 'FINAL'
+                      : escapeHtml(match.scheduledTime)
+                  }
+                </span>
+              </div>
 
-                  return `
-                    <div class="bg-white dark:bg-[#101C16] rounded-xl border p-5 transition-colors duration-150 flex flex-col justify-between gap-4 ${
-                      isSelected
-                        ? 'border-[#0F7652] ring-1 ring-[#0F7652]'
-                        : 'border-[#E2E6E3] dark:border-[#1E3328] hover:border-[#BFC8C2] dark:hover:border-[#2F4F3E]'
-                    }">
-                      <div class="flex items-center justify-between gap-3 text-xs">
-                        <span class="text-[#5A6B62] dark:text-[#9EB0A6] font-medium truncate">
-                          ${escapeHtml(match.court)} · ${escapeHtml(match.discipline)} · ${escapeHtml(match.round)}
-                        </span>
-                        <span class="font-mono tabular-nums font-semibold shrink-0 ${statusClass}">
-                          ${
-                            match.status === 'LIVE'
-                              ? `LIVE · ${match.elapsedMinutes}M`
-                              : match.status === 'COMPLETED'
-                              ? 'FINAL'
-                              : escapeHtml(match.scheduledTime)
-                          }
-                        </span>
-                      </div>
+              <div class="divide-y divide-[#F0F2F1] dark:divide-[#1E3328]">
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm shrink-0" aria-hidden="true">${getCountryFlag(match.sideA.country)}</span>
+                    <span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] w-7 shrink-0">${escapeHtml(match.sideA.country)}</span>
+                    <button type="button" data-action="select-player" data-player-id="${escapeHtml(match.sideA.playerId)}"
+                      class="text-sm sm:text-base truncate text-left hover:text-[#0F7652] dark:hover:text-[#4ADE80] transition-colors cursor-pointer ${
+                        isFinished && winsA > winsB ? 'font-bold text-[#0E1A14] dark:text-white' : 'font-semibold text-[#0E1A14] dark:text-[#F1F5F3]'
+                      }">
+                      ${escapeHtml(match.sideA.name)}
+                    </button>
+                    ${match.sideA.seed ? `<span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] shrink-0">[${match.sideA.seed}]</span>` : ''}
+                    ${match.status === 'LIVE' && match.server === 'A' ? '<span class="text-[11px] font-medium text-[#0F7652] dark:text-[#4ADE80] shrink-0">🏸 Serve</span>' : ''}
+                  </div>
+                  <div class="flex items-center gap-3 font-mono text-sm sm:text-base tabular-nums shrink-0">
+                    ${match.sets
+                      .map(
+                        (s) =>
+                          `<span class="w-6 text-right ${
+                            s.a > s.b ? 'font-bold text-[#0E1A14] dark:text-white' : 'text-[#5A6B62] dark:text-[#9EB0A6]'
+                          }">${s.a}</span>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
 
-                      <div class="divide-y divide-[#F0F2F1] dark:divide-[#1E3328]">
-                        <div class="py-2.5 flex items-center justify-between gap-3">
-                          <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-sm shrink-0" aria-hidden="true">${getCountryFlag(match.sideA.country)}</span>
-                            <span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] w-7 shrink-0">${escapeHtml(match.sideA.country)}</span>
-                            <button type="button" data-action="select-player" data-player-id="${escapeHtml(match.sideA.playerId)}"
-                              class="text-sm sm:text-base truncate text-left hover:text-[#0F7652] dark:hover:text-[#4ADE80] transition-colors cursor-pointer ${
-                                isFinished && winsA > winsB ? 'font-bold text-[#0E1A14] dark:text-white' : 'font-semibold text-[#0E1A14] dark:text-[#F1F5F3]'
-                              }">
-                              ${escapeHtml(match.sideA.name)}
-                            </button>
-                            ${match.sideA.seed ? `<span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] shrink-0">[${match.sideA.seed}]</span>` : ''}
-                            ${match.status === 'LIVE' && match.server === 'A' ? '<span class="text-[11px] font-medium text-[#0F7652] dark:text-[#4ADE80] shrink-0">🏸 Serve</span>' : ''}
-                          </div>
-                          <div class="flex items-center gap-3 font-mono text-sm sm:text-base tabular-nums shrink-0">
-                            ${match.sets
-                              .map(
-                                (s) =>
-                                  `<span class="w-6 text-right ${
-                                    s.a > s.b ? 'font-bold text-[#0E1A14] dark:text-white' : 'text-[#5A6B62] dark:text-[#9EB0A6]'
-                                  }">${s.a}</span>`
-                              )
-                              .join('')}
-                          </div>
-                        </div>
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm shrink-0" aria-hidden="true">${getCountryFlag(match.sideB.country)}</span>
+                    <span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] w-7 shrink-0">${escapeHtml(match.sideB.country)}</span>
+                    <button type="button" data-action="select-player" data-player-id="${escapeHtml(match.sideB.playerId)}"
+                      class="text-sm sm:text-base truncate text-left hover:text-[#0F7652] dark:hover:text-[#4ADE80] transition-colors cursor-pointer ${
+                        isFinished && winsB > winsA ? 'font-bold text-[#0E1A14] dark:text-white' : 'font-semibold text-[#0E1A14] dark:text-[#F1F5F3]'
+                      }">
+                      ${escapeHtml(match.sideB.name)}
+                    </button>
+                    ${match.sideB.seed ? `<span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] shrink-0">[${match.sideB.seed}]</span>` : ''}
+                    ${match.status === 'LIVE' && match.server === 'B' ? '<span class="text-[11px] font-medium text-[#0F7652] dark:text-[#4ADE80] shrink-0">🏸 Serve</span>' : ''}
+                  </div>
+                  <div class="flex items-center gap-3 font-mono text-sm sm:text-base tabular-nums shrink-0">
+                    ${match.sets
+                      .map(
+                        (s) =>
+                          `<span class="w-6 text-right ${
+                            s.b > s.a ? 'font-bold text-[#0E1A14] dark:text-white' : 'text-[#5A6B62] dark:text-[#9EB0A6]'
+                          }">${s.b}</span>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              </div>
 
-                        <div class="py-2.5 flex items-center justify-between gap-3">
-                          <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-sm shrink-0" aria-hidden="true">${getCountryFlag(match.sideB.country)}</span>
-                            <span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] w-7 shrink-0">${escapeHtml(match.sideB.country)}</span>
-                            <button type="button" data-action="select-player" data-player-id="${escapeHtml(match.sideB.playerId)}"
-                              class="text-sm sm:text-base truncate text-left hover:text-[#0F7652] dark:hover:text-[#4ADE80] transition-colors cursor-pointer ${
-                                isFinished && winsB > winsA ? 'font-bold text-[#0E1A14] dark:text-white' : 'font-semibold text-[#0E1A14] dark:text-[#F1F5F3]'
-                              }">
-                              ${escapeHtml(match.sideB.name)}
-                            </button>
-                            ${match.sideB.seed ? `<span class="font-mono text-xs text-[#5A6B62] dark:text-[#9EB0A6] shrink-0">[${match.sideB.seed}]</span>` : ''}
-                            ${match.status === 'LIVE' && match.server === 'B' ? '<span class="text-[11px] font-medium text-[#0F7652] dark:text-[#4ADE80] shrink-0">🏸 Serve</span>' : ''}
-                          </div>
-                          <div class="flex items-center gap-3 font-mono text-sm sm:text-base tabular-nums shrink-0">
-                            ${match.sets
-                              .map(
-                                (s) =>
-                                  `<span class="w-6 text-right ${
-                                    s.b > s.a ? 'font-bold text-[#0E1A14] dark:text-white' : 'text-[#5A6B62] dark:text-[#9EB0A6]'
-                                  }">${s.b}</span>`
-                              )
-                              .join('')}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="pt-2 border-t border-[#F0F2F1] dark:border-[#1E3328] flex items-center justify-between gap-3">
-                        <span class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] font-mono tabular-nums">
-                          ${match.fastestSmashKmh > 0 ? `⚡ Peak Smash ${match.fastestSmashKmh} km/h` : '⏱️ Pre-match warmup'}
-                        </span>
-                        <div class="flex items-center gap-2">
-                          <button type="button" data-action="focus-match" data-match-id="${escapeHtml(match.id)}"
-                            class="min-h-[36px] px-3 py-1.5 rounded-lg border border-[#E2E6E3] dark:border-[#243B2F] hover:bg-[#F7F8F7] dark:hover:bg-[#16261E] text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer">
-                            ${icon('monitorPlay', 'w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]')}
-                            <span>${isSelected ? 'On Center Board' : 'Focus Board'}</span>
-                          </button>
-                          <button type="button" data-action="open-umpire" data-match-id="${escapeHtml(match.id)}"
-                            class="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#0F7652] hover:bg-[#0B5D40] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer">
-                            ${icon('sliders', 'w-3.5 h-3.5')}
-                            <span>Umpire</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                })
-                .join('')}
-            </div>`
-      }
+              <div class="pt-2 border-t border-[#F0F2F1] dark:border-[#1E3328] flex items-center justify-between gap-3">
+                <span class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] font-mono tabular-nums">
+                  ${match.fastestSmashKmh > 0 ? `⚡ Peak Smash ${match.fastestSmashKmh} km/h` : '⏱️ Pre-match warmup'}
+                </span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-action="focus-match" data-match-id="${escapeHtml(match.id)}"
+                    class="min-h-[36px] px-3 py-1.5 rounded-lg border border-[#E2E6E3] dark:border-[#243B2F] hover:bg-[#F7F8F7] dark:hover:bg-[#16261E] text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer">
+                    ${icon('monitorPlay', 'w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]')}
+                    <span>${isSelected ? 'On Center Board' : 'Focus Board'}</span>
+                  </button>
+                  <button type="button" data-action="open-umpire" data-match-id="${escapeHtml(match.id)}"
+                    class="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#0F7652] hover:bg-[#0B5D40] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer">
+                    ${icon('sliders', 'w-3.5 h-3.5')}
+                    <span>Umpire</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('')}
     </div>
   `;
 }

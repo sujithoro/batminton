@@ -363,7 +363,7 @@ function renderTournamentStatisticsHtml(tournament, matches) {
   `;
 }
 
-export function renderTournamentsHtml(state) {
+export function renderTournamentsToDom(state) {
   const { tournaments, matches, selectedTournamentId, tournamentViewTab, session } = state;
   const isAdmin = session?.role === 'ADMIN';
 
@@ -461,134 +461,108 @@ export function renderTournamentsHtml(state) {
     `;
   };
 
-  return `
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
-        <div>
-          <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">
-            🇮🇳 All-India Badminton Calendar &amp; Local Organizer
-          </p>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-white">
-            Tournaments &amp; Elimination Draw
-          </h2>
-        </div>
+  const pillsEl = document.getElementById('tournament-selector-pills');
+  if (pillsEl) {
+    pillsEl.innerHTML = tournaments
+      .map(
+        (t) => `
+      <button type="button" data-action="select-tournament" data-tournament-id="${escapeHtml(t.id)}"
+        class="px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          t.id === activeTournament.id
+            ? 'bg-white dark:bg-[#0E1A14] text-[#0E1A14] dark:text-white shadow-xs'
+            : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
+        }">
+        ${t.isLocal ? '🏟️ ' : ''}${escapeHtml(t.name.replace(' Super 750', '').replace(' 300', ''))}
+      </button>`
+      )
+      .join('');
+  }
 
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex flex-wrap items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg">
-            ${tournaments
-              .map(
-                (t) => `
-              <button type="button" data-action="select-tournament" data-tournament-id="${escapeHtml(t.id)}"
-                class="px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  t.id === activeTournament.id
-                    ? 'bg-white dark:bg-[#0E1A14] text-[#0E1A14] dark:text-white shadow-xs'
-                    : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
-                }">
-                ${t.isLocal ? '🏟️ ' : ''}${escapeHtml(t.name.replace(' Super 750', '').replace(' 300', ''))}
-              </button>`
-              )
-              .join('')}
-          </div>
+  const orgBtn = document.getElementById('tournaments-organize-btn');
+  if (orgBtn) {
+    orgBtn.classList.toggle('hidden', !isAdmin);
+  }
 
-          ${
-            isAdmin
-              ? `<button type="button" data-action="open-organize-tournament"
-                  class="min-h-[40px] px-4 py-2 rounded-lg bg-[#0F7652] hover:bg-[#0B5D40] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
-                  ${icon('plus', 'w-4 h-4')}
-                  <span>Organize Local Tournament</span>
-                </button>`
-              : ''
-          }
-        </div>
+  const tierEl = document.getElementById('tourney-banner-tier');
+  if (tierEl) {
+    tierEl.textContent = `${activeTournament.tier} · ${activeTournament.bracketDiscipline} Draw${
+      activeTournament.isLocal ? ' · Local Organizer Draw' : ''
+    }`;
+  }
+
+  const nameEl = document.getElementById('tourney-banner-name');
+  if (nameEl) nameEl.textContent = activeTournament.name;
+
+  const venueEl = document.getElementById('tourney-banner-venue');
+  if (venueEl) venueEl.textContent = `${activeTournament.venue}, ${activeTournament.city}`;
+
+  const datesEl = document.getElementById('tourney-banner-dates');
+  if (datesEl) datesEl.textContent = activeTournament.dates;
+
+  const purseEl = document.getElementById('tourney-banner-purse');
+  if (purseEl) purseEl.textContent = activeTournament.prizePurseUsd;
+
+  const feeEl = document.getElementById('tourney-banner-fee');
+  if (feeEl) {
+    if (activeTournament.entryFeeInr) {
+      feeEl.textContent = `Entry: ${activeTournament.entryFeeInr}`;
+      feeEl.classList.remove('hidden');
+    } else {
+      feeEl.classList.add('hidden');
+    }
+  }
+
+  document.querySelectorAll('[data-action="set-tournament-tab"]').forEach((btn) => {
+    const tab = btn.getAttribute('data-tab');
+    const selected = tab === tournamentViewTab;
+    btn.setAttribute('aria-selected', String(selected));
+    btn.className = `min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      selected
+        ? tab === 'statistics'
+          ? 'bg-[#0F7652] text-white'
+          : 'bg-[#0E1A14] text-white'
+        : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
+    }`;
+  });
+
+  const bodyEl = document.getElementById('tournament-body-slot');
+  if (!bodyEl) return;
+
+  if (tournamentViewTab === 'bracket') {
+    bodyEl.innerHTML = `
+      <div id="bracket" class="overflow-x-auto pb-2">
+        ${
+          quarterfinals.length > 0
+            ? `<div class="min-w-[820px] grid grid-cols-3 gap-6 items-center">
+                <div class="space-y-4">
+                  <p class="text-xs font-semibold text-[#5A6B62] dark:text-[#9EB0A6] pb-1 border-b border-[#E2E6E3] dark:border-[#1E3328]">01. Quarterfinals</p>
+                  <div class="space-y-3">${quarterfinals.map(renderBracketCard).join('')}</div>
+                </div>
+                <div class="space-y-4">
+                  <p class="text-xs font-semibold text-[#5A6B62] dark:text-[#9EB0A6] pb-1 border-b border-[#E2E6E3] dark:border-[#1E3328]">02. Semifinals</p>
+                  <div class="space-y-12">${semifinals.map(renderBracketCard).join('')}</div>
+                </div>
+                <div class="space-y-4">
+                  <p class="text-xs font-semibold text-[#0F7652] dark:text-[#4ADE80] pb-1 border-b border-[#0F7652]/30">🏆 03. Championship Final</p>
+                  <div>${finals.map(renderBracketCard).join('')}</div>
+                </div>
+              </div>`
+            : `<div class="min-w-[560px] grid grid-cols-2 gap-6 items-center">
+                <div class="space-y-4">
+                  <p class="text-xs font-semibold text-[#5A6B62] dark:text-[#9EB0A6] pb-1 border-b border-[#E2E6E3] dark:border-[#1E3328]">01. Semifinals</p>
+                  <div class="space-y-6">${semifinals.map(renderBracketCard).join('')}</div>
+                </div>
+                <div class="space-y-4">
+                  <p class="text-xs font-semibold text-[#0F7652] dark:text-[#4ADE80] pb-1 border-b border-[#0F7652]/30">🏆 02. Championship Final</p>
+                  <div>${finals.map(renderBracketCard).join('')}</div>
+                </div>
+              </div>`
+        }
       </div>
-
-      <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-5 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div>
-          <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80]">
-            ${escapeHtml(activeTournament.tier)} · ${escapeHtml(activeTournament.bracketDiscipline)} Draw${activeTournament.isLocal ? ' · Local Organizer Draw' : ''}
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[#0E1A14] dark:text-white mt-0.5">
-            ${escapeHtml(activeTournament.name)}
-          </h3>
-          <div class="mt-2 flex flex-wrap items-center gap-5 text-xs text-[#4A5951] dark:text-[#9EB0A6]">
-            <span class="inline-flex items-center gap-1.5">
-              ${icon('mapPin', 'w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]')}
-              <span>${escapeHtml(activeTournament.venue)}, ${escapeHtml(activeTournament.city)}</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              ${icon('calendar', 'w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]')}
-              <span>${escapeHtml(activeTournament.dates)}</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 font-mono font-semibold text-[#0E1A14] dark:text-white">
-              ${icon('trophy', 'w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]')}
-              <span>${escapeHtml(activeTournament.prizePurseUsd)}</span>
-            </span>
-            ${
-              activeTournament.entryFeeInr
-                ? `<span class="font-mono font-medium text-[#0F7652] dark:text-[#4ADE80]">Entry: ${escapeHtml(activeTournament.entryFeeInr)}</span>`
-                : ''
-            }
-          </div>
-        </div>
-
-        <div role="tablist" aria-label="Tournament views"
-          class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg w-fit shrink-0">
-          <button type="button" role="tab" aria-selected="${tournamentViewTab === 'bracket'}"
-            data-action="set-tournament-tab" data-tab="bracket"
-            class="min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              tournamentViewTab === 'bracket'
-                ? 'bg-[#0E1A14] text-white'
-                : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
-            }">
-            Draw &amp; Bracket
-          </button>
-          <button type="button" role="tab" aria-selected="${tournamentViewTab === 'statistics'}"
-            data-action="set-tournament-tab" data-tab="statistics"
-            class="min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              tournamentViewTab === 'statistics'
-                ? 'bg-[#0F7652] text-white'
-                : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white'
-            }">
-            Tournament Statistics
-          </button>
-        </div>
-      </div>
-
-      ${
-        tournamentViewTab === 'bracket'
-          ? `<div id="bracket" class="overflow-x-auto pb-2">
-              ${
-                quarterfinals.length > 0
-                  ? `<div class="min-w-[820px] grid grid-cols-3 gap-6 items-center">
-                      <div class="space-y-4">
-                        <p class="text-xs font-semibold text-[#5A6B62] dark:text-[#9EB0A6] pb-1 border-b border-[#E2E6E3] dark:border-[#1E3328]">01. Quarterfinals</p>
-                        <div class="space-y-3">${quarterfinals.map(renderBracketCard).join('')}</div>
-                      </div>
-                      <div class="space-y-4">
-                        <p class="text-xs font-semibold text-[#5A6B62] dark:text-[#9EB0A6] pb-1 border-b border-[#E2E6E3] dark:border-[#1E3328]">02. Semifinals</p>
-                        <div class="space-y-12">${semifinals.map(renderBracketCard).join('')}</div>
-                      </div>
-                      <div class="space-y-4">
-                        <p class="text-xs font-semibold text-[#0F7652] dark:text-[#4ADE80] pb-1 border-b border-[#0F7652]/30">🏆 03. Championship Final</p>
-                        <div>${finals.map(renderBracketCard).join('')}</div>
-                      </div>
-                    </div>`
-                  : `<div class="min-w-[560px] grid grid-cols-2 gap-6 items-center">
-                      <div class="space-y-4">
-                        <p class="text-xs font-semibold text-[#5A6B62] dark:text-[#9EB0A6] pb-1 border-b border-[#E2E6E3] dark:border-[#1E3328]">01. Semifinals</p>
-                        <div class="space-y-6">${semifinals.map(renderBracketCard).join('')}</div>
-                      </div>
-                      <div class="space-y-4">
-                        <p class="text-xs font-semibold text-[#0F7652] dark:text-[#4ADE80] pb-1 border-b border-[#0F7652]/30">🏆 02. Championship Final</p>
-                        <div>${finals.map(renderBracketCard).join('')}</div>
-                      </div>
-                    </div>`
-              }
-            </div>`
-          : renderTournamentStatisticsHtml(activeTournament, matches)
-      }
-    </div>
-  `;
+    `;
+  } else {
+    bodyEl.innerHTML = renderTournamentStatisticsHtml(activeTournament, matches);
+  }
 }
 
 function getInitials(name) {
@@ -708,72 +682,40 @@ export function renderPlayersGridHtml(state) {
   `;
 }
 
-export function renderPlayersSectionHtml(state) {
+export function renderPlayersToDom(state) {
   const { favoritePlayerIds, playersDir } = state;
 
-  return `
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-        <div>
-          <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">
-            🇮🇳 All-India Ranking &amp; Athlete Profiles
-          </p>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-[#F1F5F3]">
-            Indian Tournament Players
-          </h2>
-        </div>
+  const searchInput = document.getElementById('players-search-input');
+  if (searchInput instanceof HTMLInputElement && searchInput.value !== playersDir.searchQuery) {
+    searchInput.value = playersDir.searchQuery;
+  }
 
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="relative">
-            ${icon('search', 'w-4 h-4 text-[#5A6B62] dark:text-[#9EB0A6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none')}
-            <input
-              id="players-search-input"
-              data-input="players-search"
-              type="search"
-              value="${escapeHtml(playersDir.searchQuery)}"
-              placeholder="Search player or state"
-              aria-label="Search player or state"
-              class="min-h-[40px] pl-9 pr-3 py-1.5 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3] placeholder:text-[#7B8B82] dark:placeholder:text-[#6B7F74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] w-56"
-            />
-          </div>
+  const sortSelect = document.getElementById('players-sort-select');
+  if (sortSelect instanceof HTMLSelectElement) {
+    sortSelect.value = playersDir.sortBy;
+  }
 
-          <select data-change="players-sort" aria-label="Sort players"
-            class="min-h-[40px] px-3 py-1.5 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-lg text-xs font-medium text-[#0E1A14] dark:text-[#F1F5F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652]">
-            <option value="rank"${playersDir.sortBy === 'rank' ? ' selected' : ''}>Sort: India Rank</option>
-            <option value="wins"${playersDir.sortBy === 'wins' ? ' selected' : ''}>Sort: Career Wins</option>
-            <option value="smash"${playersDir.sortBy === 'smash' ? ' selected' : ''}>Sort: Peak Smash</option>
-          </select>
-        </div>
-      </div>
+  document.querySelectorAll('[data-action="players-discipline"]').forEach((btn) => {
+    const active = btn.getAttribute('data-value') === playersDir.disciplineFilter;
+    btn.className = `px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      active
+        ? 'bg-white dark:bg-[#16261E] text-[#0E1A14] dark:text-[#F1F5F3] shadow-xs'
+        : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]'
+    }`;
+  });
 
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#101C16] border border-transparent dark:border-[#1E3328] rounded-lg w-fit max-w-full overflow-x-auto">
-          ${PLAYER_DISCIPLINES.map(
-            (disc) => `
-            <button type="button" data-action="players-discipline" data-value="${escapeHtml(disc)}"
-              class="px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                playersDir.disciplineFilter === disc
-                  ? 'bg-white dark:bg-[#16261E] text-[#0E1A14] dark:text-[#F1F5F3] shadow-xs'
-                  : 'text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]'
-              }">
-              ${escapeHtml(disc)}
-            </button>`
-          ).join('')}
-        </div>
+  const favBtn = document.getElementById('players-favs-btn');
+  if (favBtn) {
+    favBtn.textContent = `⭐ Favorites Only (${favoritePlayerIds.length})`;
+    favBtn.className = `min-h-[38px] px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      playersDir.favoritesOnly
+        ? 'border-[#0F7652] bg-[#0F7652] text-white'
+        : 'border-[#E2E6E3] dark:border-[#1E3328] bg-white dark:bg-[#101C16] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]'
+    }`;
+  }
 
-        <button type="button" data-action="players-toggle-favs"
-          class="min-h-[38px] px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            playersDir.favoritesOnly
-              ? 'border-[#0F7652] bg-[#0F7652] text-white'
-              : 'border-[#E2E6E3] dark:border-[#1E3328] bg-white dark:bg-[#101C16] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]'
-          }">
-          ⭐ Favorites Only (${favoritePlayerIds.length})
-        </button>
-      </div>
-
-      <div id="players-grid-wrap">
-        ${renderPlayersGridHtml(state)}
-      </div>
-    </div>
-  `;
+  const gridWrap = document.getElementById('players-grid-wrap');
+  if (gridWrap) {
+    gridWrap.innerHTML = renderPlayersGridHtml(state);
+  }
 }

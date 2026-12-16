@@ -14,24 +14,779 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-[#F7F8F7] dark:bg-[#09110D] text-[#0E1A14] dark:text-[#F1F5F3] antialiased selection:bg-[#0F7652] selection:text-white transition-colors duration-150">
+    <!-- Dedicated Admin Sign-In Portal (only visible on /admin, #admin, or ?admin) -->
     <div id="admin-portal-root" class="hidden"></div>
 
+    <!-- Main Application Shell -->
     <div id="main-app-shell" class="min-h-screen flex flex-col bg-[#F7F8F7] dark:bg-[#09110D] text-[#0E1A14] dark:text-[#F1F5F3] transition-colors duration-150">
-      <header id="site-header" class="sticky top-0 z-30 bg-[#F7F8F7]/95 dark:bg-[#09110D]/95 backdrop-blur-md border-b border-[#E2E6E3] dark:border-[#1E3328]"></header>
+      <!-- Top Navigation Header -->
+      <header id="site-header" class="sticky top-0 z-30 bg-[#F7F8F7]/95 dark:bg-[#09110D]/95 backdrop-blur-md border-b border-[#E2E6E3] dark:border-[#1E3328]">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-8">
+          <a href="#top" data-action="nav-section" data-section="top"
+            class="font-display text-2xl font-bold tracking-tight text-[#0E1A14] dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] rounded-sm">
+            ShuttleLine
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-7 text-sm font-medium text-[#4A5951] dark:text-[#9EB0A6]">
+            <a href="#live-courts" data-action="nav-section" data-section="live-courts"
+              class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] text-[#0E1A14] dark:text-white border-[#0F7652] dark:border-[#4ADE80]">
+              Live Courts
+            </a>
+            <a href="#tournaments" data-action="nav-section" data-section="tournaments"
+              class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] border-transparent hover:text-[#0E1A14] dark:hover:text-white hover:border-[#C5CEC8] dark:hover:border-[#2B4739]">
+              Tournaments
+            </a>
+            <a href="#players" data-action="nav-section" data-section="players"
+              class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] border-transparent hover:text-[#0E1A14] dark:hover:text-white hover:border-[#C5CEC8] dark:hover:border-[#2B4739]">
+              Players
+            </a>
+            <a href="#register" data-action="nav-section" data-section="register"
+              class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] border-transparent hover:text-[#0E1A14] dark:hover:text-white hover:border-[#C5CEC8] dark:hover:border-[#2B4739]">
+              Register
+            </a>
+            <a href="#book-court" data-action="nav-section" data-section="book-court"
+              class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] border-transparent hover:text-[#0E1A14] dark:hover:text-white hover:border-[#C5CEC8] dark:hover:border-[#2B4739]">
+              Book Court
+            </a>
+          </nav>
+
+          <div class="shrink-0">
+            <button type="button" data-action="open-umpire"
+              class="min-h-[40px] px-4 py-2 bg-[#0F7652] hover:bg-[#0B5D40] text-white text-sm font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F7652] cursor-pointer">
+              Umpire Pad
+            </button>
+          </div>
+        </div>
+      </header>
 
       <main class="flex-1">
+        <!-- Admin-Only Management Console (visible only when signed in as Admin) -->
         <div id="admin-console-slot"></div>
-        <section id="top" class="pt-6 sm:pt-8 pb-10 border-b border-[#E2E6E3] dark:border-[#1E3328]"></section>
-        <section id="live-courts" class="py-12 border-b border-[#E2E6E3] dark:border-[#1E3328]"></section>
-        <section id="tournaments" class="py-12 border-b border-[#E2E6E3] dark:border-[#1E3328]"></section>
-        <section id="players" class="py-12"></section>
-        <section id="register" class="py-12 border-b border-[#E2E6E3] dark:border-[#1E3328]"></section>
-        <section id="book-court" class="py-12 border-t border-[#E2E6E3] dark:border-[#1E3328] bg-[#F7F8F7] dark:bg-[#09110D]"></section>
+
+        <!-- Hero Live Tournament Center Board -->
+        <section id="top" class="pt-6 sm:pt-8 pb-10 border-b border-[#E2E6E3] dark:border-[#1E3328]">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+              <div>
+                <p id="hero-tourney-meta" class="text-xs sm:text-sm font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1.5">
+                  🇮🇳 All-India Senior Ranking · Hyderabad · 2026
+                </p>
+                <h1 id="hero-tourney-name" class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#0E1A14] dark:text-white leading-[1.05] text-balance max-w-2xl">
+                  ShuttleLine India Open
+                </h1>
+              </div>
+
+              <div class="flex flex-col items-start lg:items-end gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#101C16] border border-transparent dark:border-[#1E3328] rounded-lg">
+                    <button id="hero-view-center-btn" type="button" data-action="set-hero-view" data-view="center"
+                      class="min-h-[34px] px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white dark:bg-[#16261E] text-[#0E1A14] dark:text-[#F1F5F3] shadow-xs">
+                      📺 Center Board
+                    </button>
+                    <button id="hero-view-wall-btn" type="button" data-action="set-hero-view" data-view="wall"
+                      class="min-h-[34px] px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]">
+                      🏟️ Multi-Court Wall (0)
+                    </button>
+                  </div>
+
+                  <button id="hero-theme-toggle-btn" type="button" data-action="toggle-dark-mode"
+                    aria-label="Switch to dark mode"
+                    class="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[#E2E6E3] dark:border-[#243B2F] bg-white dark:bg-[#101C16] hover:border-[#0F7652] text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                    🌙 Dark Mode
+                  </button>
+
+                  <div id="hero-session-slot" class="contents"></div>
+                </div>
+                <p id="hero-venue-subtitle" class="text-sm text-[#4A5951] dark:text-[#9EB0A6] max-w-md leading-relaxed lg:text-right">
+                  Real-time court scoreboards, multi-angle court radar, local elimination draws, and verified athlete telemetry.
+                </p>
+              </div>
+            </div>
+
+            <!-- Dynamic Scoreboard / Multi-Court Wall Container -->
+            <div id="hero-main-content"></div>
+
+            <!-- Crowd Reactions & Fan Winner Poll -->
+            <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-7 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <span id="hero-crowd-title" class="text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3]">
+                  📣 Arena Crowd Pulse
+                </span>
+                <div id="hero-crowd-buttons" class="flex flex-wrap items-center gap-2"></div>
+              </div>
+
+              <div class="lg:col-span-5 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4 flex flex-col justify-center gap-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-[#0E1A14] dark:text-[#F1F5F3]">🗳️ Fan Winner Poll</span>
+                  <span id="hero-poll-votes" class="font-mono tabular-nums text-[#5A6B62] dark:text-[#9EB0A6]">0 votes</span>
+                </div>
+                <div id="hero-poll-buttons" class="grid grid-cols-2 gap-2"></div>
+              </div>
+            </div>
+
+            <!-- Tournament KPI Summary Cards -->
+            <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
+                <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">🏸 Active Courts</p>
+                <p id="hero-kpi-live" class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">0 Live</p>
+                <p class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] mt-0.5">Streaming court feeds</p>
+              </div>
+              <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
+                <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">📋 Order of Play</p>
+                <p id="hero-kpi-order" class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">0/0</p>
+                <p class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] mt-0.5">Matches completed</p>
+              </div>
+              <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">⚡ Fastest Smash</p>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                    <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                  </svg>
+                </div>
+                <p id="hero-kpi-smash" class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">0 km/h</p>
+                <p id="hero-kpi-smash-source" class="text-xs text-[#5A6B62] dark:text-[#9EB0A6] mt-0.5 truncate">—</p>
+              </div>
+              <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-medium text-[#5A6B62] dark:text-[#9EB0A6]">🏆 Total Prize Purse</p>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+                  </svg>
+                </div>
+                <p id="hero-kpi-purse" class="font-mono text-2xl font-bold tabular-nums text-[#0E1A14] dark:text-white mt-1">₹0</p>
+                <a href="#bracket" data-action="nav-section" data-section="bracket"
+                  class="inline-flex items-center gap-1 text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] hover:underline mt-0.5">
+                  <span>View championship draw</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3" aria-hidden="true">
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Courts & Order of Play Section -->
+        <section id="live-courts" class="py-12 border-b border-[#E2E6E3] dark:border-[#1E3328]">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+              <div>
+                <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">🏸 Court Feed &amp; Order of Play</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-white">
+                  Active Courts &amp; Match Results
+                </h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg overflow-x-auto max-w-full">
+                  <button type="button" data-action="feed-discipline" data-value="All"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white dark:bg-[#0E1A14] text-[#0E1A14] dark:text-white shadow-xs">
+                    All
+                  </button>
+                  <button type="button" data-action="feed-discipline" data-value="Men's Singles"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                    Men's Singles
+                  </button>
+                  <button type="button" data-action="feed-discipline" data-value="Women's Singles"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                    Women's Singles
+                  </button>
+                  <button type="button" data-action="feed-discipline" data-value="Men's Doubles"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                    Men's Doubles
+                  </button>
+                  <button type="button" data-action="feed-discipline" data-value="Mixed Doubles"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                    Mixed Doubles
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg">
+                  <button type="button" data-action="feed-status" data-value="ALL"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-[#0E1A14] dark:bg-[#0F7652] text-white">
+                    All
+                  </button>
+                  <button type="button" data-action="feed-status" data-value="LIVE"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                    Live
+                  </button>
+                  <button type="button" data-action="feed-status" data-value="COMPLETED"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                    Completed
+                  </button>
+                  <button type="button" data-action="feed-status" data-value="UPCOMING"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                    Upcoming
+                  </button>
+                </div>
+
+                <button id="feed-favs-btn" type="button" data-action="feed-toggle-favs"
+                  class="min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border-[#E2E6E3] dark:border-[#243B2F] bg-white dark:bg-[#101C16] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]">
+                  ⭐ Favorites
+                </button>
+
+                <button id="feed-add-match-btn" type="button" data-action="open-create-match"
+                  class="hidden min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#0E1A14] dark:bg-[#0F7652] hover:bg-[#1B2F25] dark:hover:bg-[#0B5D40] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                  </svg>
+                  <span>Add Match</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="match-feed-grid"></div>
+          </div>
+        </section>
+
+        <!-- Tournaments & Elimination Draw Section -->
+        <section id="tournaments" class="py-12 border-b border-[#E2E6E3] dark:border-[#1E3328]">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+              <div>
+                <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">
+                  🏆 All-India &amp; Local Elimination Series
+                </p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-white">
+                  Tournaments &amp; Elimination Draw
+                </h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <div id="tournament-selector-pills" class="flex flex-wrap items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg"></div>
+
+                <button id="tournaments-organize-btn" type="button" data-action="open-organize-tournament"
+                  class="hidden min-h-[40px] px-4 py-2 rounded-lg bg-[#0F7652] hover:bg-[#0B5D40] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                  </svg>
+                  <span>Organize Local Tournament</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-5 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div>
+                <p id="tourney-banner-tier" class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80]">
+                  Tournament Series
+                </p>
+                <h3 id="tourney-banner-name" class="font-display text-2xl font-bold text-[#0E1A14] dark:text-white mt-0.5">
+                  Championship Draw
+                </h3>
+                <div class="mt-2 flex flex-wrap items-center gap-5 text-xs text-[#4A5951] dark:text-[#9EB0A6]">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                      <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <span id="tourney-banner-venue">—</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                      <path d="M8 2v4" />
+                      <path d="M16 2v4" />
+                      <rect width="18" height="18" x="3" y="4" rx="2" />
+                      <path d="M3 10h18" />
+                    </svg>
+                    <span id="tourney-banner-dates">—</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 font-mono font-semibold text-[#0E1A14] dark:text-white">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                      <path d="M4 22h16" />
+                      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                    <span id="tourney-banner-purse">—</span>
+                  </span>
+                  <span id="tourney-banner-fee" class="hidden font-mono font-medium text-[#0F7652] dark:text-[#4ADE80]"></span>
+                </div>
+              </div>
+
+              <div role="tablist" aria-label="Tournament views"
+                class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#16261E] rounded-lg w-fit shrink-0">
+                <button type="button" role="tab" aria-selected="true"
+                  data-action="set-tournament-tab" data-tab="bracket"
+                  class="min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-[#0E1A14] text-white">
+                  Draw &amp; Bracket
+                </button>
+                <button type="button" role="tab" aria-selected="false"
+                  data-action="set-tournament-tab" data-tab="statistics"
+                  class="min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-white">
+                  Tournament Statistics
+                </button>
+              </div>
+            </div>
+
+            <div id="tournament-body-slot"></div>
+          </div>
+        </section>
+
+        <!-- Indian Tournament Players Directory -->
+        <section id="players" class="py-12">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+              <div>
+                <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">
+                  🇮🇳 All-India Ranking &amp; Athlete Profiles
+                </p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-[#F1F5F3]">
+                  Indian Tournament Players
+                </h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="relative">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-[#5A6B62] dark:text-[#9EB0A6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    id="players-search-input"
+                    data-input="players-search"
+                    type="search"
+                    value=""
+                    placeholder="Search player or state"
+                    aria-label="Search player or state"
+                    class="min-h-[40px] pl-9 pr-3 py-1.5 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3] placeholder:text-[#7B8B82] dark:placeholder:text-[#6B7F74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652] w-56"
+                  />
+                </div>
+
+                <select id="players-sort-select" data-change="players-sort" aria-label="Sort players"
+                  class="min-h-[40px] px-3 py-1.5 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-lg text-xs font-medium text-[#0E1A14] dark:text-[#F1F5F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652]">
+                  <option value="rank">Sort: India Rank</option>
+                  <option value="wins">Sort: Career Wins</option>
+                  <option value="smash">Sort: Peak Smash</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#101C16] border border-transparent dark:border-[#1E3328] rounded-lg w-fit max-w-full overflow-x-auto">
+                <button type="button" data-action="players-discipline" data-value="All"
+                  class="px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white dark:bg-[#16261E] text-[#0E1A14] dark:text-[#F1F5F3] shadow-xs">
+                  All
+                </button>
+                <button type="button" data-action="players-discipline" data-value="Men's Singles"
+                  class="px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]">
+                  Men's Singles
+                </button>
+                <button type="button" data-action="players-discipline" data-value="Women's Singles"
+                  class="px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]">
+                  Women's Singles
+                </button>
+                <button type="button" data-action="players-discipline" data-value="Men's Doubles"
+                  class="px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]">
+                  Men's Doubles
+                </button>
+                <button type="button" data-action="players-discipline" data-value="Mixed Doubles"
+                  class="px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]">
+                  Mixed Doubles
+                </button>
+              </div>
+
+              <button id="players-favs-btn" type="button" data-action="players-toggle-favs"
+                class="min-h-[38px] px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border-[#E2E6E3] dark:border-[#1E3328] bg-white dark:bg-[#101C16] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]">
+                ⭐ Favorites Only (2)
+              </button>
+            </div>
+
+            <div id="players-grid-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Tournament Player Registration & UPI QR Fee Checkout -->
+        <section id="register" class="py-12 border-b border-[#E2E6E3] dark:border-[#1E3328]">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+              <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">
+                🏆 Official Tournament Player Entry &amp; UPI QR Fee Checkout
+              </p>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-white">
+                Tournament Registration
+              </h2>
+              <p class="text-sm text-[#4A5951] dark:text-[#9EB0A6] mt-1 max-w-2xl">
+                Register to compete in an official or local Indian badminton tournament. Enter player details, pay the entry fee via UPI QR, and submit your UTR reference for Admin scheduling.
+              </p>
+            </div>
+
+            <div class="max-w-2xl">
+              <div class="w-full bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-6">
+                <!-- Receipt Confirmation Card (shown after submission) -->
+                <div id="reg-receipt-view" class="hidden space-y-4"></div>
+
+                <!-- Registration HTML Form -->
+                <form id="reg-form" data-form="registration" class="space-y-4">
+                  <div class="flex items-center justify-between border-b border-[#E2E6E3] dark:border-[#1E3328] pb-3">
+                    <div>
+                      <h3 class="font-display text-xl font-bold text-[#0E1A14] dark:text-white">
+                        Tournament Entry Form
+                      </h3>
+                      <p id="reg-step-subtitle" class="text-[11px] text-[#5A6B62] dark:text-[#9EB0A6]">
+                        Step 1 of 2: Enter player &amp; event details
+                      </p>
+                    </div>
+                    <div class="text-right">
+                      <span id="reg-fee-label" class="text-[11px] text-[#5A6B62] dark:text-[#9EB0A6] block">
+                        Entry Fee (Singles)
+                      </span>
+                      <span id="reg-fee-amount" class="font-mono text-base font-bold tabular-nums text-[#0F7652] dark:text-[#4ADE80]">
+                        ₹800
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Step 1: Entry Details -->
+                  <div id="reg-step-1" class="space-y-4">
+                    <div>
+                      <label for="reg-tournament" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">
+                        Select Tournament
+                      </label>
+                      <select id="reg-tournament" data-change="reg-tournament"
+                        class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm font-medium text-[#0E1A14] dark:text-[#F1F5F3]">
+                      </select>
+                      <div id="reg-tourney-meta" class="mt-2 p-2.5 rounded-lg bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#4A5951] dark:text-[#9EB0A6]"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="reg-disc" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">Event Discipline</label>
+                        <select id="reg-disc" data-change="reg-discipline"
+                          class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]">
+                          <option value="Men's Singles">Men's Singles</option>
+                          <option value="Women's Singles">Women's Singles</option>
+                          <option value="Men's Doubles">Men's Doubles</option>
+                          <option value="Women's Doubles">Women's Doubles</option>
+                          <option value="Mixed Doubles">Mixed Doubles</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="reg-cat" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">Tournament Category</label>
+                        <select id="reg-cat" data-change="reg-category"
+                          class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]">
+                          <option value="Open Senior">Open Senior</option>
+                          <option value="Under-19 Junior">Under-19 Junior</option>
+                          <option value="Veterans 35+">Veterans 35+</option>
+                          <option value="Club / Corporate">Club / Corporate</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div id="reg-players-row" class="grid grid-cols-1 gap-3">
+                      <div>
+                        <label id="reg-name-label" for="reg-name" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">
+                          Player Full Name
+                        </label>
+                        <input id="reg-name" data-input="reg-playerName" type="text" required
+                          value=""
+                          placeholder="e.g. Karthik Subramanian"
+                          class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]" />
+                      </div>
+
+                      <div id="reg-partner-wrap" class="hidden">
+                        <label id="reg-partner-label" for="reg-partner" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">
+                          Partner Full Name
+                        </label>
+                        <input id="reg-partner" data-input="reg-partnerName" type="text"
+                          value=""
+                          placeholder="e.g. Ananya Krishnan"
+                          class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]" />
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="reg-city" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">City &amp; State</label>
+                        <input id="reg-city" data-input="reg-cityState" type="text" required
+                          value=""
+                          placeholder="e.g. Coimbatore, Tamil Nadu"
+                          class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]" />
+                      </div>
+                      <div>
+                        <label for="reg-skill" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">Playing Level</label>
+                        <select id="reg-skill" data-change="reg-skillLevel"
+                          class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]">
+                          <option value="Club">Club</option>
+                          <option value="District">District</option>
+                          <option value="State Ranked">State Ranked</option>
+                          <option value="National">National</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="reg-contact" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">Mobile Number / Email</label>
+                      <input id="reg-contact" data-input="reg-contact" type="text" required
+                        value=""
+                        placeholder="+91 98765 43210"
+                        class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]" />
+                    </div>
+
+                    <div>
+                      <label for="reg-notes" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">BAI ID / Academy Note (Optional)</label>
+                      <input id="reg-notes" data-input="reg-notes" type="text"
+                        value=""
+                        placeholder="e.g. BAI Player ID or club affiliation"
+                        class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3]" />
+                    </div>
+
+                    <p data-error-msg="reg" class="text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5] hidden"></p>
+
+                    <button type="submit"
+                      class="w-full min-h-[42px] px-4 py-2 rounded-lg bg-[#0F7652] hover:bg-[#0B5D40] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                        <rect width="5" height="5" x="3" y="3" rx="1" />
+                        <rect width="5" height="5" x="16" y="3" rx="1" />
+                        <rect width="5" height="5" x="3" y="16" rx="1" />
+                        <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                        <path d="M21 21v.01" />
+                        <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                        <path d="M3 12h.01" />
+                        <path d="M12 3h.01" />
+                        <path d="M12 16v.01" />
+                        <path d="M16 12h1" />
+                        <path d="M21 12v.01" />
+                        <path d="M12 21v-1" />
+                      </svg>
+                      <span id="reg-proceed-btn-label">Proceed to UPI QR Payment (₹800)</span>
+                    </button>
+                  </div>
+
+                  <!-- Step 2: UPI QR Payment Container -->
+                  <div id="reg-step-2" class="hidden space-y-4"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Court Rental Booking & Slot Conflict Checker -->
+        <section id="book-court" class="py-12 border-t border-[#E2E6E3] dark:border-[#1E3328] bg-[#F7F8F7] dark:bg-[#09110D]">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div>
+                <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80] mb-1">
+                  🏟️ All 6 Arena Courts · Hourly INR Rent · Live Tournament &amp; Booking Check
+                </p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1A14] dark:text-[#F1F5F3]">
+                  Book a Court for Rent
+                </h2>
+              </div>
+
+              <div class="flex items-center gap-1 p-1 bg-[#EAECEB] dark:bg-[#101C16] border border-transparent dark:border-[#1E3328] rounded-lg w-fit">
+                <button type="button" data-action="rental-view-mode" data-mode="reserve"
+                  class="min-h-[36px] px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white dark:bg-[#16261E] text-[#0E1A14] dark:text-[#F1F5F3] shadow-xs">
+                  🏸 Reserve Court
+                </button>
+                <button id="rental-bookings-tab-btn" type="button" data-action="rental-view-mode" data-mode="bookings"
+                  class="min-h-[36px] px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#4A5951] dark:text-[#9EB0A6] hover:text-[#0E1A14] dark:hover:text-[#F1F5F3]">
+                  📋 My Bookings (0)
+                </button>
+              </div>
+            </div>
+
+            <!-- Confirmed Passes View -->
+            <div id="rental-bookings-view" class="hidden"></div>
+
+            <!-- Reserve Court View -->
+            <div id="rental-reserve-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] inline-flex items-center gap-1.5">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>Check Availability Across All 6 Courts</span>
+                    </span>
+                    <select id="rental-time-filter" aria-label="Check availability for a specific time slot" data-change="rental-time-filter"
+                      class="min-h-[36px] px-3 py-1 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-xs font-mono text-[#0E1A14] dark:text-[#F1F5F3]">
+                      <option value="ALL">All Time Slots (08:00 – 21:00)</option>
+                      <option value="08:00 - 09:00">08:00 - 09:00</option>
+                      <option value="09:00 - 10:00">09:00 - 10:00</option>
+                      <option value="10:00 - 11:00">10:00 - 11:00</option>
+                      <option value="11:00 - 12:00">11:00 - 12:00</option>
+                      <option value="14:00 - 15:00">14:00 - 15:00</option>
+                      <option value="15:00 - 16:00">15:00 - 16:00</option>
+                      <option value="16:00 - 17:00">16:00 - 17:00</option>
+                      <option value="17:00 - 18:00">17:00 - 18:00</option>
+                      <option value="18:00 - 19:00">18:00 - 19:00</option>
+                      <option value="19:00 - 20:00">19:00 - 20:00</option>
+                      <option value="20:00 - 21:00">20:00 - 21:00</option>
+                    </select>
+                  </div>
+
+                  <div id="rental-dates-list" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+                </div>
+
+                <div id="rental-courts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                <div class="bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-5 space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                        <path d="M8 2v4" />
+                        <path d="M16 2v4" />
+                        <rect width="18" height="18" x="3" y="4" rx="2" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      <h3 id="rental-slots-heading" class="font-display text-xl font-bold text-[#0E1A14] dark:text-[#F1F5F3]">
+                        Court 1 Time Slots
+                      </h3>
+                    </div>
+                    <span id="rental-slots-rate" class="text-xs font-mono text-[#5A6B62] dark:text-[#9EB0A6]">
+                      60-min blocks
+                    </span>
+                  </div>
+
+                  <div id="rental-conflict-notice" role="status" class="hidden p-3 rounded-lg bg-[#FEF2F2] dark:bg-[#2A1515] border border-[#FECACA] dark:border-[#7F1D1D] text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5] flex items-start gap-2"></div>
+
+                  <div id="rental-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+
+                  <div class="pt-4 border-t border-[#E2E6E3] dark:border-[#1E3328]">
+                    <p class="text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-3">
+                      Optional Gear &amp; Facility Add-Ons
+                    </p>
+                    <div id="rental-addons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 bg-white dark:bg-[#101C16] border border-[#E2E6E3] dark:border-[#1E3328] rounded-xl p-5 sm:p-6 space-y-5">
+                <div class="pb-4 border-b border-[#E2E6E3] dark:border-[#1E3328]">
+                  <p class="text-xs font-medium text-[#0F7652] dark:text-[#4ADE80]">
+                    🧾 Reservation &amp; UPI QR Checkout
+                  </p>
+                  <h3 id="rental-selected-court-name" class="font-display text-2xl font-bold text-[#0E1A14] dark:text-[#F1F5F3] mt-0.5">
+                    Court 1 — Yonex Championship Mat
+                  </h3>
+                  <div id="rental-selected-court-meta" class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5A6B62] dark:text-[#9EB0A6]"></div>
+                </div>
+
+                <div id="rental-last-confirmed-slot" class="hidden"></div>
+
+                <form id="rental-form" data-form="rental" class="space-y-4">
+                  <div>
+                    <span class="flex items-center gap-1.5 text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-2">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                      Select Match Format &amp; Add Player Names
+                    </span>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" data-action="rental-format" data-format="Singles"
+                        class="min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer bg-[#0F7652] border-[#0F7652] text-white">
+                        🏸 Singles (2)
+                      </button>
+                      <button type="button" data-action="rental-format" data-format="Doubles"
+                        class="min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer bg-[#F7F8F7] dark:bg-[#16261E] border-[#E2E6E3] dark:border-[#243B2F] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]">
+                        👥 Doubles (4)
+                      </button>
+                      <button type="button" data-action="rental-format" data-format="Mixed Doubles"
+                        class="min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer bg-[#F7F8F7] dark:bg-[#16261E] border-[#E2E6E3] dark:border-[#243B2F] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]">
+                        ⚡ Mixed Doubles (4)
+                      </button>
+                      <button type="button" data-action="rental-format" data-format="Solo Drill"
+                        class="min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer bg-[#F7F8F7] dark:bg-[#16261E] border-[#E2E6E3] dark:border-[#243B2F] text-[#0E1A14] dark:text-[#F1F5F3] hover:border-[#0F7652]">
+                        🎯 Solo Drill (1)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="rental-players-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label for="bk-name" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">
+                        Booking Contact Name
+                      </label>
+                      <input id="bk-name" data-input="rental-bookerName" type="text"
+                        value=""
+                        placeholder="Optional (defaults to Player 1)"
+                        class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3] placeholder:text-[#7B8B82] dark:placeholder:text-[#6B7F74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652]" />
+                    </div>
+                    <div>
+                      <label for="bk-contact" class="block text-xs font-semibold text-[#0E1A14] dark:text-[#F1F5F3] mb-1">
+                        Phone or Email for Pass
+                      </label>
+                      <input id="bk-contact" data-input="rental-bookerContact" type="text"
+                        value=""
+                        placeholder="+91 98765 43210"
+                        class="w-full min-h-[40px] px-3 py-1.5 bg-[#F7F8F7] dark:bg-[#16261E] border border-[#E2E6E3] dark:border-[#243B2F] rounded-lg text-sm text-[#0E1A14] dark:text-[#F1F5F3] placeholder:text-[#7B8B82] dark:placeholder:text-[#6B7F74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F7652]" />
+                    </div>
+                  </div>
+
+                  <div id="rental-price-summary" class="pt-4 border-t border-[#E2E6E3] dark:border-[#1E3328] space-y-2 text-xs"></div>
+
+                  <p data-error-msg="rental" class="text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5] hidden"></p>
+
+                  <button id="rental-submit-btn" type="submit"
+                    class="w-full min-h-[44px] px-5 py-2.5 bg-[#0F7652] hover:bg-[#0B5D40] text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-2 cursor-pointer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                      <rect width="5" height="5" x="3" y="3" rx="1" />
+                      <rect width="5" height="5" x="16" y="3" rx="1" />
+                      <rect width="5" height="5" x="3" y="16" rx="1" />
+                      <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                      <path d="M21 21v.01" />
+                      <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                      <path d="M3 12h.01" />
+                      <path d="M12 3h.01" />
+                      <path d="M12 16v.01" />
+                      <path d="M16 12h1" />
+                      <path d="M21 12v.01" />
+                      <path d="M12 21v-1" />
+                    </svg>
+                    <span id="rental-submit-btn-label">Select Time Slot to Book</span>
+                  </button>
+
+                  <div id="rental-qr-slot" class="hidden"></div>
+
+                  <p class="text-[11px] text-[#5A6B62] dark:text-[#9EB0A6] flex items-center gap-1.5 justify-center">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#0F7652] dark:text-[#4ADE80]" aria-hidden="true">
+                      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    Free cancellation up to 2 hours before start time
+                  </p>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      <footer id="site-footer" class="bg-white dark:bg-[#101C16] border-t border-[#E2E6E3] dark:border-[#1E3328] py-8"></footer>
+      <!-- Site Footer -->
+      <footer id="site-footer" class="bg-white dark:bg-[#101C16] border-t border-[#E2E6E3] dark:border-[#1E3328] py-8">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5A6B62] dark:text-[#9EB0A6]">
+          <div>
+            <span class="font-display text-lg font-bold text-[#0E1A14] dark:text-white mr-3">ShuttleLine</span>
+            <span>All-India Badminton Tournaments &amp; Court Booking</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-6">
+            <a href="#live-courts" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Live Courts</a>
+            <a href="#tournaments" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Tournaments</a>
+            <a href="#players" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Players</a>
+            <a href="#register" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Register</a>
+            <a href="#book-court" class="hover:text-[#0E1A14] dark:hover:text-white transition-colors">Book Court</a>
+            <button id="footer-theme-toggle-btn" type="button" data-action="toggle-dark-mode" class="hover:text-[#0E1A14] dark:hover:text-white font-medium cursor-pointer">
+              🌙 Dark Mode
+            </button>
+            <span>© 2026 ShuttleLine</span>
+          </div>
+        </div>
+      </footer>
     </div>
 
+    <!-- Interactive Dialog & Drawer Containers -->
     <div id="umpire-drawer-root"></div>
     <div id="player-modal-root"></div>
     <div id="create-match-modal-root"></div>
